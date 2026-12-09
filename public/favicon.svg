@@ -1,4 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#2f6bdb"/>
-  <path d="M32 14c-7.5 0-14 4.2-15.5 11.5-1.4 7 1.5 15.2 3.8 21.5 1.4 3.8 2.3 5 4.2 5 2.2 0 3.2-4.6 4.7-9.2.6-1.9 1.6-2.8 2.8-2.8s2.2.9 2.8 2.8c1.5 4.6 2.5 9.2 4.7 9.2 1.9 0 2.8-1.2 4.2-5 2.3-6.3 5.2-14.5 3.8-21.5C46 18.2 39.5 14 32 14z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172c6e"/>
+      <stop offset="50%" stop-color="#2856c2"/>
+      <stop offset="100%" stop-color="#0d1b45"/>
+    </linearGradient>
+    <radialGradient id="glowA1" cx="25%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#5ce1e6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#5ce1e6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowA2" cx="78%" cy="82%" r="50%">
+      <stop offset="0%" stop-color="#9cf5a4" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#9cf5a4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="toothA" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#eaf3ff"/>
+      <stop offset="100%" stop-color="#b5d1f8"/>
+    </linearGradient>
+    <linearGradient id="toothInner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ringA" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#6fffe9"/>
+      <stop offset="50%" stop-color="#b2f2a6"/>
+      <stop offset="100%" stop-color="#48b8ff"/>
+    </linearGradient>
+    <linearGradient id="beamA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7df9ff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#7df9ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blurA" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="shadowA" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dx="0" dy="16" result="offsetblur"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgA)"/>
+  <rect width="512" height="512" fill="url(#glowA1)"/>
+  <rect width="512" height="512" fill="url(#glowA2)"/>
+
+  <circle cx="256" cy="256" r="198" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1.5"/>
+  <circle cx="256" cy="256" r="146" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5" stroke-dasharray="6 8"/>
+
+  <ellipse cx="256" cy="264" rx="176" ry="54" transform="rotate(-14 256 264)" fill="none" stroke="url(#ringA)" stroke-width="10" opacity="0.32"/>
+
+  <g transform="translate(132 108)" filter="url(#shadowA)">
+    <path d="M124 14c-18 0-29 9-36 9s-18-9-36-9C14 14-8 46 2 98c9 48 28 112 45 150 10 22 21 30 34 30 16 0 24-26 33-56 4-14 9-20 18-20s14 6 18 20c9 30 17 56 33 56 13 0 24-8 34-30 17-38 36-102 45-150 10-52-12-84-50-84-18 0-29 9-36 9s-18-9-36-9z" fill="url(#toothA)"/>
+    <path d="M52 38c-22 6-34 26-28 58 2 10 14 10 14-2 0-22 10-36 26-42 9-3 3-17-12-14z" fill="url(#toothInner)"/>
+    <path d="M104 44c10 7 24 7 34 0" fill="none" stroke="#9ec0ea" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <path d="M96 296 L418 214 L436 286 L114 368 Z" fill="url(#beamA)" opacity="0.5"/>
+
+  <g transform="rotate(-14 256 264)">
+    <path d="M80 264 A176 54 0 0 0 432 264" fill="none" stroke="url(#ringA)" stroke-width="18" stroke-linecap="round" filter="url(#blurA)" opacity="0.7"/>
+    <path d="M80 264 A176 54 0 0 0 432 264" fill="none" stroke="url(#ringA)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M122 296 A176 54 0 0 0 390 296" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>
+  </g>
+
+  <path d="M388 120 l6 16 16 6 -16 6 -6 16 -6-16 -16-6 16-6z" fill="#b2f2a6"/>
+  <path d="M114 154 l4 10 10 4 -10 4 -4 10 -4-10 -10-4 10-4z" fill="#7df9ff" opacity="0.9"/>
+  <circle cx="404" cy="340" r="6" fill="#7df9ff" opacity="0.85"/>
 </svg>
