@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { doctorPatients, doctors } from '../data';
 import { Avatar, Segmented, Sheet, StatusBar, TopBar, XrayArt } from '../components/ui';
+import { ScreenStage } from '../components/Motion';
 
 export type DoctorMobRoute =
   | 'login'
@@ -136,6 +137,7 @@ export function DoctorMobileApp({
       <div className="phone-screen">
         <StatusBar />
 
+        <ScreenStage animKey={route}>
         {route === 'login' && (
           <div className="dental-pattern" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px' }}>
@@ -612,6 +614,8 @@ export function DoctorMobileApp({
             )}
           </>
         )}
+
+        </ScreenStage>
 
         {drawerOpen && (
           <div className="drawer-wrap">

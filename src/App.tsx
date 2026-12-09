@@ -19,6 +19,8 @@ import { PatientApp } from './screens/PatientApp';
 import { DoctorMobileApp, DoctorMobRoute } from './screens/DoctorMobileApp';
 import { DoctorPortal } from './screens/DoctorPortal';
 import { PatientRoute } from './screens/patient/types';
+import { ControlPanel, FlowEntry } from './components/ControlPanel';
+import { MotionSpeed, setMotionSpeed } from './components/Motion';
 
 const patientFlows: { route: PatientRoute; title: string; sub: string; icon: JSX.Element }[] = [
   { route: 'home', title: 'Dental Care Home', sub: 'Maria Scott · Timeline & quick tiles', icon: <Home size={16} /> },
@@ -46,8 +48,39 @@ export default function App() {
   const [surface, setSurface] = useState<'patient' | 'doctor-mob' | 'doctor-tab'>('patient');
   const [patRoute, setPatRoute] = useState<PatientRoute>('home');
   const [docRoute, setDocRoute] = useState<DoctorMobRoute>('home');
+  const [cpOpen, setCpOpen] = useState(false);
+  const [speed, setSpeed] = useState<MotionSpeed>('smooth');
+
+  const changeSpeed = (s: MotionSpeed) => {
+    setSpeed(s);
+    setMotionSpeed(s);
+  };
 
   const isMobileSurface = surface === 'patient' || surface === 'doctor-mob';
+
+  const cpFlows: FlowEntry[] =
+    surface === 'doctor-mob'
+      ? doctorMobFlows.map((f) => ({
+          key: f.route,
+          title: f.title,
+          sub: f.sub,
+          icon: f.icon,
+          active: docRoute === f.route,
+          onSelect: () => setDocRoute(f.route),
+        }))
+      : patientFlows.map((f) => ({
+          key: f.route,
+          title: f.title,
+          sub: f.sub,
+          icon: f.icon,
+          active:
+            patRoute === f.route ||
+            (f.route === 'book' && ['doctors', 'doctor', 'pick-time'].includes(patRoute)) ||
+            (f.route === 'records' && patRoute === 'record-detail') ||
+            (f.route === 'timeline' && patRoute === 'add-reminder') ||
+            (f.route === 'consult' && patRoute === 'prescription'),
+          onSelect: () => setPatRoute(f.route),
+        }));
 
   return (
     <div className={'showcase' + (isMobileSurface ? ' mobile-full' : '')}>
@@ -75,7 +108,7 @@ export default function App() {
         </div>
 
         <div className="sc-badge">
-          <span className="sc-dot" /> Product Sans · Full-Screen on Mobile
+          <span className="sc-dot" /> GSAP Motion · Product Sans
         </div>
       </header>
 
@@ -86,23 +119,15 @@ export default function App() {
               <h2>Patient Flows</h2>
               <p>Click inside the phone naturally, or jump directly to any primary screen below.</p>
               <div className="flow-list">
-                {patientFlows.map((f) => {
-                  const active =
-                    patRoute === f.route ||
-                    (f.route === 'book' && ['doctors', 'doctor', 'pick-time'].includes(patRoute)) ||
-                    (f.route === 'records' && patRoute === 'record-detail') ||
-                    (f.route === 'timeline' && patRoute === 'add-reminder') ||
-                    (f.route === 'consult' && patRoute === 'prescription');
-                  return (
-                    <button key={f.route} className={'flow-btn' + (active ? ' on' : '')} onClick={() => setPatRoute(f.route)}>
-                      <span className="flow-ic">{f.icon}</span>
-                      <div className="flow-text">
-                        <strong>{f.title}</strong>
-                        <span>{f.sub}</span>
-                      </div>
-                    </button>
-                  );
-                })}
+                {cpFlows.map((f) => (
+                  <button key={f.key} className={'flow-btn' + (f.active ? ' on' : '')} onClick={f.onSelect}>
+                    <span className="flow-ic">{f.icon}</span>
+                    <div className="flow-text">
+                      <strong>{f.title}</strong>
+                      <span>{f.sub}</span>
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
           </aside>
@@ -124,8 +149,8 @@ export default function App() {
               <h2>Doctor Mobile Flows</h2>
               <p>Complete dentist companion app: Time Capsule scheduling, block blog editor, and patient timeline.</p>
               <div className="flow-list">
-                {doctorMobFlows.map((f) => (
-                  <button key={f.route} className={'flow-btn' + (docRoute === f.route ? ' on' : '')} onClick={() => setDocRoute(f.route)}>
+                {cpFlows.map((f) => (
+                  <button key={f.key} className={'flow-btn' + (f.active ? ' on' : '')} onClick={f.onSelect}>
                     <span className="flow-ic">{f.icon}</span>
                     <div className="flow-text">
                       <strong>{f.title}</strong>
@@ -151,6 +176,20 @@ export default function App() {
         <main className="sc-stage wide">
           <DoctorPortal />
         </main>
+      )}
+
+      {isMobileSurface && (
+        <ControlPanel
+          open={cpOpen}
+          onOpen={() => setCpOpen(true)}
+          onClose={() => setCpOpen(false)}
+          surface={surface}
+          onSurface={(s) => setSurface(s)}
+          flows={cpFlows}
+          speed={speed}
+          onSpeed={changeSpeed}
+          onReset={() => (surface === 'patient' ? setPatRoute('home') : setDocRoute('home'))}
+        />
       )}
     </div>
   );

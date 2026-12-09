@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { doctors } from '../data';
 import { StatusBar } from '../components/ui';
+import { ScreenStage } from '../components/Motion';
 import { RegisterScreen } from './patient/RegisterScreen';
 import { HomeScreen } from './patient/HomeScreen';
 import { AppointmentSetup, DoctorProfile, DoctorsList, PickTime } from './patient/BookingFlow';
@@ -55,20 +56,22 @@ export function PatientApp({
       <div className="phone-notch" />
       <div className="phone-screen">
         <StatusBar />
-        {route === 'register' && <RegisterScreen go={go} onSwitchToDoctor={onSwitchToDoctor} />}
-        {route === 'home' && <HomeScreen go={go} onOpenMenu={() => setDrawerOpen(true)} />}
-        {route === 'book' && <AppointmentSetup go={go} onBack={back} />}
-        {route === 'doctors' && <DoctorsList go={go} onBack={back} />}
-        {route === 'doctor' && <DoctorProfile doctor={doctor} go={go} onBack={back} />}
-        {route === 'pick-time' && <PickTime doctor={doctor} go={go} onBack={back} />}
-        {route === 'records' && <RecordsArchive go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
-        {route === 'record-detail' && <RecordDetail onBack={back} />}
-        {route === 'timeline' && <TimelineScreen go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
-        {route === 'add-reminder' && <AddReminder onBack={back} />}
-        {route === 'consult' && <ConsultScreen go={go} onBack={back} />}
-        {route === 'prescription' && <PrescriptionScreen onBack={back} />}
-        {route === 'profile' && <ProfileScreen go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
-        {route === 'blog' && <BlogScreen onBack={back} />}
+        <ScreenStage animKey={route}>
+          {route === 'register' && <RegisterScreen go={go} onSwitchToDoctor={onSwitchToDoctor} />}
+          {route === 'home' && <HomeScreen go={go} onOpenMenu={() => setDrawerOpen(true)} />}
+          {route === 'book' && <AppointmentSetup go={go} onBack={back} />}
+          {route === 'doctors' && <DoctorsList go={go} onBack={back} />}
+          {route === 'doctor' && <DoctorProfile doctor={doctor} go={go} onBack={back} />}
+          {route === 'pick-time' && <PickTime doctor={doctor} go={go} onBack={back} />}
+          {route === 'records' && <RecordsArchive go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
+          {route === 'record-detail' && <RecordDetail onBack={back} />}
+          {route === 'timeline' && <TimelineScreen go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
+          {route === 'add-reminder' && <AddReminder onBack={back} />}
+          {route === 'consult' && <ConsultScreen go={go} onBack={back} />}
+          {route === 'prescription' && <PrescriptionScreen onBack={back} />}
+          {route === 'profile' && <ProfileScreen go={go} onBack={back} onOpenMenu={() => setDrawerOpen(true)} />}
+          {route === 'blog' && <BlogScreen onBack={back} />}
+        </ScreenStage>
 
         {drawerOpen && (
           <div className="drawer-wrap">

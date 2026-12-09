@@ -1,5 +1,7 @@
-import { ReactNode } from 'react';
+import { ReactNode, useLayoutEffect, useRef } from 'react';
 import { ChevronLeft, Star } from 'lucide-react';
+import gsap from 'gsap';
+import { getDur } from './Motion';
 
 export function StatusBar({ dark = false }: { dark?: boolean }) {
   return (
@@ -55,10 +57,29 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 }
 
 export function Sheet({ children, onClose, className = '' }: { children: ReactNode; onClose?: () => void; className?: string }) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      if (bgRef.current) {
+        gsap.fromTo(bgRef.current, { opacity: 0 }, { opacity: 1, duration: getDur(0.24), ease: 'power2.out' });
+      }
+      if (sheetRef.current) {
+        gsap.fromTo(
+          sheetRef.current,
+          { y: 56, opacity: 0, scale: 0.98 },
+          { y: 0, opacity: 1, scale: 1, duration: getDur(0.38), ease: 'power4.out', clearProps: 'transform' },
+        );
+      }
+    });
+    return () => ctx.revert();
+  }, []);
+
   return (
     <div className="sheet-wrap">
-      <div className="sheet-backdrop" onClick={onClose} />
-      <div className={'sheet ' + className}>
+      <div ref={bgRef} className="sheet-backdrop" onClick={onClose} />
+      <div ref={sheetRef} className={'sheet ' + className}>
         <div className="sheet-grip" />
         {children}
       </div>
