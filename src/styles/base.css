@@ -7,34 +7,38 @@
 
 :root {
   --font: 'Product Sans', 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --primary: #2f6bdb;
-  --primary-600: #2459bf;
-  --primary-50: #eef4ff;
-  --primary-100: #dce8fd;
-  --ink: #23324a;
-  --ink-2: #4a5b74;
-  --muted: #8494aa;
-  --line: #e7eef6;
-  --bg: #f4f8fc;
+  --primary: #2d58b8;
+  --primary-600: #224699;
+  --primary-50: #edf3ff;
+  --primary-100: #d8e5fd;
+  --sage: #679897;
+  --sage-soft: #e7f3f2;
+  --slate: #618eb8;
+  --forest: #0d5c55;
+  --mint: #b2f2a6;
+  --mint-ink: #1a5428;
+  --ink: #243746;
+  --ink-2: #4f6473;
+  --muted: #8699a6;
+  --line: #dfeceb;
+  --bg: #f4fbfa;
   --card: #ffffff;
-  --orange: #ffae34;
+  --orange: #f5b43c;
   --teal: #6ea7a8;
-  --mint: #c8efcf;
-  --pink: #ec6aae;
-  --coral: #e8625b;
+  --coral: #d65d6a;
   --star: #f1b43c;
   --green: #2fb57b;
   --radius: 22px;
-  --shadow: 0 10px 30px rgba(36, 89, 191, 0.08);
-  --shadow-lg: 0 30px 80px rgba(20, 45, 100, 0.18);
+  --shadow: 0 8px 26px rgba(36, 75, 110, 0.06);
+  --shadow-lg: 0 30px 80px rgba(20, 45, 90, 0.18);
 }
 
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; padding: 0; }
+html, body, #root { margin: 0; padding: 0; height: 100%; }
 body {
   font-family: var(--font);
   color: var(--ink);
-  background: #f6f8fc;
+  background: #f2f8f8;
   -webkit-font-smoothing: antialiased;
 }
 button, input, textarea, select { font-family: inherit; color: inherit; }

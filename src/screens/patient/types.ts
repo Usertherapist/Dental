@@ -1,4 +1,5 @@
 export type PatientRoute =
+  | 'register'
   | 'home'
   | 'book'
   | 'doctors'

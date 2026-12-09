@@ -1,105 +1,61 @@
 import { useState } from 'react';
 import {
-  BellOff,
-  CalendarClock,
-  CalendarPlus,
-  FileText,
+  Building2,
+  MessageSquare,
+  Monitor,
   MoreHorizontal,
   Phone,
+  Pill,
   Plus,
-  Trash2,
-  XCircle,
+  ScanSearch,
+  Menu,
 } from 'lucide-react';
-import { doctors, timeline } from '../../data';
-import { Avatar, Segmented, TopBar } from '../../components/ui';
+import { Segmented, Sheet, TopBar } from '../../components/ui';
 import { NavFn } from './types';
 
-export function TimelineScreen({ go, onBack }: { go: NavFn; onBack: () => void }) {
-  const [tab, setTab] = useState<'all' | 'appointments' | 'reminders'>('all');
-  const [openId, setOpenId] = useState<string | null>('t4');
-  const [toast, setToast] = useState<string | null>(null);
+type VItem = {
+  id: string;
+  day: string;
+  month: string;
+  kind: 'appt' | 'rem';
+  icon: 'video' | 'clinic' | 'pill' | 'scan';
+  time: string;
+  title: string;
+  sub: string;
+  badge?: string;
+  every?: string;
+};
 
-  const items = timeline.filter((t) =>
-    tab === 'all' ? true : tab === 'appointments' ? t.kind === 'appointment' : t.kind === 'reminder',
-  );
+const initialItems: VItem[] = [
+  { id: 'v1', day: '25', month: 'Jun', kind: 'appt', icon: 'video', time: '10:00-12:00', title: 'Dr. Jim Robb', sub: '2 prescriptions · Online visit' },
+  { id: 'v2', day: '25', month: 'Jun', kind: 'appt', icon: 'clinic', time: '21:00-22:00', title: 'Dr. Jim Robb', sub: 'In-Person · 2 km away' },
+  { id: 'v3', day: '25', month: 'Jun', kind: 'rem', icon: 'pill', time: '8 am', title: 'Acetaminophen', sub: 'Next on 4 pm', every: '3 hours' },
+  { id: 'v4', day: '25', month: 'Jun', kind: 'rem', icon: 'pill', time: 'now', title: 'Chlorhexidine Rinse', sub: '80cc / Night', badge: 'now', every: '12 hours' },
+  { id: 'v5', day: '27', month: 'Jun', kind: 'rem', icon: 'scan', time: '10 am', title: 'Submit a record', sub: '3D scan · Ordered by Dr. Robb', every: '3 days' },
+];
 
-  const past = items.filter((i) => !i.upcoming);
-  const upcoming = items.filter((i) => i.upcoming);
+const months = ['June', 'July', 'August', 'September'];
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2200);
-  };
+export function TimelineScreen({
+  go,
+  onBack,
+  onOpenMenu,
+}: {
+  go: NavFn;
+  onBack: () => void;
+  onOpenMenu: () => void;
+}) {
+  const [filter, setFilter] = useState<'all' | 'rem' | 'appt'>('all');
+  const [month, setMonth] = useState('June');
+  const [selected, setSelected] = useState<VItem | null>(null);
 
-  const renderCard = (t: (typeof timeline)[number]) => {
-    const doc = t.doctor ? doctors.find((d) => d.id === t.doctor) : undefined;
-    const isOpen = openId === t.id;
-    return (
-      <div key={t.id} className={'tl-card' + (t.status === 'Ongoing' ? ' ongoing' : '')}>
-        <div className="tl-date">
-          <strong>{t.day}</strong>
-          <span>{t.month}.</span>
-          <small>{t.time}</small>
-        </div>
-        <div className="tl-main">
-          <div className="tl-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              {doc && <Avatar src={doc.avatar} size={36} radius={99} />}
-              <h4 style={{ margin: 0 }}>{doc ? doc.name : t.title}</h4>
-            </div>
-            {t.status && <span className={'status-pill ' + t.status}>{t.status}</span>}
-          </div>
+  const list = initialItems.filter((it) => (filter === 'all' ? true : it.kind === filter));
 
-          <div className="tl-sub">
-            {doc ? (
-              <>
-                <span>{doc.title} · {t.mode}</span>
-                <span>{doc.address.split(',')[0]}</span>
-                {t.prescription && <span style={{ color: 'var(--primary)', fontWeight: 700 }}>Prescription is added</span>}
-              </>
-            ) : (
-              <span>{t.subtitle}</span>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
-            <button
-              onClick={() => setOpenId(isOpen ? null : t.id)}
-              style={{
-                padding: '2px 10px',
-                borderRadius: 999,
-                border: '1.5px solid #96b9ff',
-                color: 'var(--primary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-              aria-label="Actions"
-            >
-              <MoreHorizontal size={16} />
-            </button>
-          </div>
-
-          {isOpen && (
-            <div className="tl-actions" style={{ gridTemplateColumns: t.kind === 'appointment' ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)' }}>
-              {t.kind === 'appointment' ? (
-                <>
-                  <button className="tl-act" onClick={() => go('prescription')}><FileText size={15} />Rx</button>
-                  <button className="tl-act" onClick={() => go('pick-time', { doctorId: doc?.id })}><CalendarClock size={15} />Reschedule</button>
-                  <button className="tl-act" onClick={() => flash('Cancellation & refund policy: free up to 24h before.')}><XCircle size={15} />Cancel</button>
-                  <button className="tl-act" onClick={() => go('consult')}><Phone size={15} />Consult</button>
-                </>
-              ) : (
-                <>
-                  <button className="tl-act" onClick={() => flash('Reminder muted for today')}><BellOff size={15} />Mute</button>
-                  <button className="tl-act" onClick={() => flash('Postponed by 1 hour')}><CalendarClock size={15} />Postpone</button>
-                  <button className="tl-act" onClick={() => flash('Reminder removed')}><Trash2 size={15} />Delete</button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    );
+  const renderIcon = (ic: VItem['icon']) => {
+    if (ic === 'video') return <Monitor size={19} />;
+    if (ic === 'clinic') return <Building2 size={19} />;
+    if (ic === 'pill') return <Pill size={19} />;
+    return <ScanSearch size={19} />;
   };
 
   return (
@@ -108,136 +64,212 @@ export function TimelineScreen({ go, onBack }: { go: NavFn; onBack: () => void }
         title="Timeline"
         onBack={onBack}
         right={
-          <button className="icon-btn" onClick={() => go('add-reminder')} aria-label="Add reminder">
-            <Plus size={22} />
+          <button className="icon-btn" onClick={onOpenMenu} aria-label="Menu">
+            <Menu size={20} />
           </button>
         }
       />
-      <div className="screen-body">
-        {toast && (
-          <div style={{ background: 'var(--ink)', color: '#fff', padding: '10px 14px', borderRadius: 14, fontSize: 12.5, marginBottom: 10 }}>
-            {toast}
-          </div>
-        )}
+      <div className="screen-body" style={{ position: 'relative' }}>
+        <Segmented
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'all', label: '• All' },
+            { value: 'rem', label: '• Reminder' },
+            { value: 'appt', label: '• Appointment' },
+          ]}
+        />
 
-        <div style={{ marginBottom: 14 }}>
-          <Segmented
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'all', label: 'All' },
-              { value: 'appointments', label: 'Appointments' },
-              { value: 'reminders', label: 'Reminders' },
-            ]}
-          />
+        <div className="month-strip">
+          {months.map((m) => (
+            <button key={m} className={'month-pill' + (month === m ? ' on' : '')} onClick={() => setMonth(m)}>
+              {m}
+            </button>
+          ))}
         </div>
 
-        {past.map(renderCard)}
-        {upcoming.length > 0 && <div className="tl-divider">Upcoming ...</div>}
-        {upcoming.map(renderCard)}
+        {list.map((it) => (
+          <div key={it.id} className="vtl-row">
+            <div className="vtl-day">
+              <div className="vtl-day-circle">{it.day}</div>
+              <span>{it.month}</span>
+            </div>
+            <button className={'vtl-card ' + it.kind} onClick={() => setSelected(it)}>
+              <span className="vtl-ic">{renderIcon(it.icon)}</span>
+              <div className="vtl-body">
+                {it.badge ? (
+                  <span className="tm-badge" style={{ marginBottom: 3 }}>{it.badge}</span>
+                ) : (
+                  <strong>{it.time}</strong>
+                )}
+                <span>{it.title}</span>
+                <small>{it.sub}</small>
+              </div>
+              <MoreHorizontal size={18} style={{ opacity: 0.85, flexShrink: 0 }} />
+            </button>
+          </div>
+        ))}
 
-        <button className="btn btn-soft" style={{ marginTop: 8 }} onClick={() => go('add-reminder')}>
-          <CalendarPlus size={17} /> Add hygiene or medication reminder
+        <button className="fab-pill" onClick={() => go('add-reminder')}>
+          Add <Plus size={16} />
         </button>
       </div>
+
+      {selected && (
+        <Sheet onClose={() => setSelected(null)}>
+          <h3 style={{ margin: '0 0 14px', textAlign: 'center', fontSize: 16.5 }}>Reminder details</h3>
+
+          {selected.kind === 'appt' ? (
+            <>
+              <p style={{ margin: '0 0 12px', fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.5 }}>
+                Your reservation was successfully made. There will be an automated online call at exact time. Make sure you are online 5 minutes before.
+              </p>
+              <div style={{ background: 'var(--mint)', borderRadius: 18, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <div>
+                  <strong style={{ display: 'block', fontSize: 15, color: 'var(--mint-ink)' }}>{selected.title}</strong>
+                  <span style={{ fontSize: 12, color: 'var(--mint-ink)', opacity: 0.85 }}>orthodontics specialist</span>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--mint-ink)', marginTop: 6 }}>Paid: CAD 12</div>
+                </div>
+                <div style={{ background: '#fff', borderRadius: 12, padding: '8px 10px', textAlign: 'center', fontSize: 11.5, fontWeight: 700 }}>
+                  <div>{selected.day} {selected.month.toUpperCase()}</div>
+                  <div style={{ color: 'var(--primary)', marginTop: 3 }}>{selected.time}</div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="vtl-card rem" style={{ marginBottom: 12 }}>
+                <span className="vtl-ic">{renderIcon(selected.icon)}</span>
+                <div className="vtl-body">
+                  <strong>{selected.time}</strong>
+                  <span>{selected.title}</span>
+                  <small>{selected.sub}</small>
+                </div>
+                {selected.every && (
+                  <div style={{ background: '#fff', color: 'var(--ink)', borderRadius: 12, padding: '6px 10px', textAlign: 'center', fontSize: 11 }}>
+                    <div>Every</div>
+                    <strong style={{ fontSize: 14 }}>{selected.every}</strong>
+                  </div>
+                )}
+              </div>
+              <div style={{ background: '#b3e6dc', color: '#17544d', borderRadius: 12, padding: '8px 12px', fontSize: 11.5, fontWeight: 700, display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
+                <span>Reminder will end after 3 weeks</span>
+                <span>12 days remained</span>
+              </div>
+            </>
+          )}
+
+          {selected.icon === 'scan' ? (
+            <button
+              className="btn btn-primary"
+              style={{ marginBottom: 9 }}
+              onClick={() => { setSelected(null); go('record-detail'); }}
+            >
+              Submit a record
+            </button>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+              <button
+                className="btn btn-primary"
+                style={{ borderRadius: 16, flexDirection: 'column', gap: 4, padding: '14px 10px' }}
+                onClick={() => { setSelected(null); go('consult'); }}
+              >
+                <MessageSquare size={18} />
+                <span style={{ fontSize: 12.5 }}>Chat your Doctor</span>
+              </button>
+              <button
+                className="btn btn-primary"
+                style={{ borderRadius: 16, flexDirection: 'column', gap: 4, padding: '14px 10px' }}
+                onClick={() => { setSelected(null); go('consult'); }}
+              >
+                <Phone size={18} />
+                <span style={{ fontSize: 12.5 }}>Call your Doctor</span>
+              </button>
+            </div>
+          )}
+
+          <button className="btn btn-outline" onClick={() => setSelected(null)}>
+            close
+          </button>
+        </Sheet>
+      )}
     </>
   );
 }
 
 export function AddReminder({ onBack }: { onBack: () => void }) {
-  const [kind, setKind] = useState<'hygiene' | 'med'>('hygiene');
-  const [freq, setFreq] = useState<'once' | 'twice' | 'thrice'>('twice');
-  const [medName, setMedName] = useState('Chlorhexidine 0.12% Oral Rinse');
+  const [title, setTitle] = useState('Appointment to Dr. Jim Robb');
+  const [repeat, setRepeat] = useState(true);
+  const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
-
-  const times =
-    freq === 'once'
-      ? [['Night', '22:30']]
-      : freq === 'twice'
-        ? [['Morning', '07:30'], ['Night', '23:00']]
-        : [['Morning', '08:00'], ['Afternoon', '14:00'], ['Night', '23:00']];
 
   return (
     <>
-      <TopBar
-        title="New Reminder"
-        onBack={onBack}
-        right={<button className="text-btn" onClick={() => setSaved(true)}>Save</button>}
-      />
+      <TopBar title="Add reminder" onBack={onBack} />
       <div className="screen-body">
-        <div style={{ marginBottom: 14 }}>
-          <Segmented
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: 'hygiene', label: 'Dental Hygiene' },
-              { value: 'med', label: 'Medication' },
-            ]}
-          />
+        {saved && (
+          <div style={{ background: 'var(--mint)', color: 'var(--mint-ink)', padding: 11, borderRadius: 14, fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
+            Reminder added to your Timeline!
+          </div>
+        )}
+
+        <label className="field-label" style={{ marginTop: 4 }}>Title</label>
+        <input className="input-pill" value={title} onChange={(e) => setTitle(e.target.value)} />
+
+        <div className="card" style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <strong style={{ fontSize: 14 }}>Repeat Every day</strong>
+            <button
+              onClick={() => setRepeat((r) => !r)}
+              style={{
+                width: 44,
+                height: 24,
+                borderRadius: 99,
+                background: repeat ? 'var(--primary)' : '#d2e0df',
+                position: 'relative',
+                transition: '0.18s',
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  top: 3,
+                  left: repeat ? 22 : 3,
+                  width: 18,
+                  height: 18,
+                  borderRadius: 99,
+                  background: '#fff',
+                  transition: '0.18s',
+                }}
+              />
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', color: 'var(--ink-2)' }}>
+            <span>start from</span>
+            <strong>22 MAY · 10:00 AM</strong>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', color: 'var(--ink-2)' }}>
+            <span>end at</span>
+            <strong>22 MAY · 12:00 AM</strong>
+          </div>
         </div>
 
-        {saved && (
-          <div style={{ background: '#e5f8ee', color: '#1b6d46', padding: 12, borderRadius: 14, fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-            Reminder saved to your Following Up schedule!
-          </div>
-        )}
+        <div className="card" style={{ marginTop: 12 }}>
+          <strong style={{ display: 'block', fontSize: 13.5, marginBottom: 6 }}>We will notify you:</strong>
+          <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>• 10 minutes before</div>
+        </div>
 
-        {kind === 'hygiene' ? (
-          <div className="card">
-            <h3 style={{ margin: '0 0 6px', fontSize: 17, color: '#1f8a4c' }}>Dental Hygiene Routine Reminder</h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--ink-2)' }}>
-              How frequently do you want to brush & floss in a day?
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 18 }}>
-              {(['once', 'twice', 'thrice'] as const).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setFreq(f)}
-                  style={{
-                    padding: '10px 8px',
-                    borderRadius: 12,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textTransform: 'capitalize',
-                    background: freq === f ? 'var(--ink)' : '#f3f7fc',
-                    color: freq === f ? '#fff' : 'var(--ink-2)',
-                  }}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-
-            <strong style={{ display: 'block', fontSize: 13.5, marginBottom: 10 }}>We will remind you on:</strong>
-            {times.map(([label, t]) => (
-              <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
-                <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{label}</span>
-                <span style={{ padding: '6px 14px', borderRadius: 10, border: '1.5px solid var(--line)', fontWeight: 700 }}>{t}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="card">
-            <h3 style={{ margin: '0 0 12px', fontSize: 17, color: 'var(--teal)' }}>Medication Reminder</h3>
-            <label className="field-label" style={{ marginTop: 0 }}>Medicine name</label>
-            <input
-              value={medName}
-              onChange={(e) => setMedName(e.target.value)}
-              style={{ width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--line)', fontSize: 14 }}
-            />
-            <label className="field-label">Repeat every</label>
-            <div className="tag-row">
-              {['6 hour', '8 hour', '12 hour', 'Day'].map((r, i) => (
-                <span key={r} className="tag" style={i === 1 ? { background: 'var(--primary)', color: '#fff' } : undefined}>{r}</span>
-              ))}
-            </div>
-            <label className="field-label">Notify me</label>
-            <div style={{ fontSize: 13.5, color: 'var(--ink-2)' }}>10 minutes before each dose</div>
-          </div>
-        )}
+        <label className="field-label">Note</label>
+        <textarea
+          className="textarea"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Tell something about this reminder"
+        />
 
         <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => setSaved(true)}>
-          Save Reminder
+          Add
         </button>
       </div>
     </>

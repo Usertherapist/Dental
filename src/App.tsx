@@ -2,35 +2,55 @@ import { useState } from 'react';
 import {
   BookOpen,
   Calendar,
+  CalendarRange,
   Clock,
+  FileEdit,
   FileHeart,
   Home,
+  LogIn,
   MessageSquare,
   Monitor,
   ScanSearch,
   Smartphone,
   Stethoscope,
+  Users,
 } from 'lucide-react';
 import { PatientApp } from './screens/PatientApp';
+import { DoctorMobileApp, DoctorMobRoute } from './screens/DoctorMobileApp';
 import { DoctorPortal } from './screens/DoctorPortal';
 import { PatientRoute } from './screens/patient/types';
 
-const flows: { route: PatientRoute; title: string; sub: string; icon: JSX.Element }[] = [
-  { route: 'home', title: 'Patient Home', sub: 'Welcome Maria · Following up tiles', icon: <Home size={16} /> },
-  { route: 'book', title: 'Book Appointment', sub: 'Problem sheet → Doctors → 30m slots', icon: <Calendar size={16} /> },
-  { route: 'record-detail', title: '3D Scan & Records', sub: '2D intraoral → 3D mesh & X-rays', icon: <ScanSearch size={16} /> },
-  { route: 'timeline', title: 'Following Up Timeline', sub: 'Appointments, actions & reminders', icon: <Clock size={16} /> },
-  { route: 'consult', title: 'Online Visit & Rx', sub: 'Encrypted chat, video & digital Rx', icon: <MessageSquare size={16} /> },
-  { route: 'profile', title: 'ADA Health History', sub: 'Interactive Form S500 & medications', icon: <FileHeart size={16} /> },
+const patientFlows: { route: PatientRoute; title: string; sub: string; icon: JSX.Element }[] = [
+  { route: 'home', title: 'Dental Care Home', sub: 'Maria Scott · Timeline & quick tiles', icon: <Home size={16} /> },
+  { route: 'register', title: 'Register & OTP', sub: 'Phone/Email verify & Doctor toggle', icon: <LogIn size={16} /> },
+  { route: 'book', title: 'Book Appointment', sub: 'Problem sheet → Doctors → Slots', icon: <Calendar size={16} /> },
+  { route: 'records', title: 'Records & 3D Scan', sub: 'Scan list, Undo delete & 3D mesh', icon: <ScanSearch size={16} /> },
+  { route: 'timeline', title: 'Timeline & Reminders', sub: 'Teal/Slate cards & Reminder sheet', icon: <Clock size={16} /> },
+  { route: 'consult', title: 'Online Visit & Rx', sub: 'Chat offer card, Video & Digital Rx', icon: <MessageSquare size={16} /> },
+  { route: 'profile', title: 'Profile, Wallet & ADA', sub: 'Credit history, pickers & S500 Q&A', icon: <FileHeart size={16} /> },
   { route: 'blog', title: 'Dental Blog', sub: 'Articles, bookmarks & reading view', icon: <BookOpen size={16} /> },
 ];
 
+const doctorMobFlows: { route: DoctorMobRoute; title: string; sub: string; icon: JSX.Element }[] = [
+  { route: 'home', title: 'Doctor Home', sub: 'Stats, Timeline & quick actions', icon: <Home size={16} /> },
+  { route: 'timeline', title: 'Doctor Timeline', sub: 'Monthly online & in-person visits', icon: <Clock size={16} /> },
+  { route: 'schedule', title: 'Time Capsules', sub: 'Weekly/Monthly mint schedule bars', icon: <CalendarRange size={16} /> },
+  { route: 'add-capsule', title: 'New Time Capsule', sub: 'Interactive day, hours & duration', icon: <Calendar size={16} /> },
+  { route: 'blog', title: 'Blog Manager', sub: 'Review queue, Published & Deported', icon: <BookOpen size={16} /> },
+  { route: 'blog-editor', title: 'Article Block Editor', sub: 'Add & reorder title, text & X-ray', icon: <FileEdit size={16} /> },
+  { route: 'patients', title: 'Patients & Rx', sub: 'Searchable patient directory', icon: <Users size={16} /> },
+  { route: 'login', title: 'Doctor Login', sub: 'Auth screen & Patient switch', icon: <LogIn size={16} /> },
+];
+
 export default function App() {
-  const [surface, setSurface] = useState<'patient' | 'doctor'>('patient');
-  const [route, setRoute] = useState<PatientRoute>('home');
+  const [surface, setSurface] = useState<'patient' | 'doctor-mob' | 'doctor-tab'>('patient');
+  const [patRoute, setPatRoute] = useState<PatientRoute>('home');
+  const [docRoute, setDocRoute] = useState<DoctorMobRoute>('home');
+
+  const isMobileSurface = surface === 'patient' || surface === 'doctor-mob';
 
   return (
-    <div className="showcase">
+    <div className={'showcase' + (isMobileSurface ? ' mobile-full' : '')}>
       <header className="sc-header">
         <div className="sc-brand">
           <div className="sc-logo">
@@ -38,7 +58,7 @@ export default function App() {
           </div>
           <div>
             <h1>724 Dental Monitoring</h1>
-            <p>Interactive UI Showcase · Patient &amp; Dentist Experience</p>
+            <p>Interactive UI Showcase · Patient &amp; Dentist Apps</p>
           </div>
         </div>
 
@@ -46,36 +66,37 @@ export default function App() {
           <button className={surface === 'patient' ? 'on' : ''} onClick={() => setSurface('patient')}>
             <Smartphone size={15} /> Patient App
           </button>
-          <button className={surface === 'doctor' ? 'on' : ''} onClick={() => setSurface('doctor')}>
-            <Monitor size={15} /> Doctor Portal
+          <button className={surface === 'doctor-mob' ? 'on' : ''} onClick={() => setSurface('doctor-mob')}>
+            <Stethoscope size={15} /> Doctor App
+          </button>
+          <button className={surface === 'doctor-tab' ? 'on' : ''} onClick={() => setSurface('doctor-tab')}>
+            <Monitor size={15} /> Doctor Tablet
           </button>
         </div>
 
         <div className="sc-badge">
-          <span className="sc-dot" /> Product Sans · Interactive Prototype
+          <span className="sc-dot" /> Product Sans · Full-Screen on Mobile
         </div>
       </header>
 
-      {surface === 'patient' ? (
+      {surface === 'patient' && (
         <main className="sc-stage">
           <aside className="sc-rail">
             <div className="sc-card">
-              <h2>Core User Flows</h2>
-              <p>
-                Click inside the phone naturally, or jump directly to any primary screen from the case study below.
-              </p>
+              <h2>Patient Flows</h2>
+              <p>Click inside the phone naturally, or jump directly to any primary screen below.</p>
               <div className="flow-list">
-                {flows.map((f) => {
+                {patientFlows.map((f) => {
                   const active =
-                    route === f.route ||
-                    (f.route === 'book' && ['doctors', 'doctor', 'pick-time'].includes(route)) ||
-                    (f.route === 'record-detail' && route === 'records') ||
-                    (f.route === 'timeline' && route === 'add-reminder') ||
-                    (f.route === 'consult' && route === 'prescription');
+                    patRoute === f.route ||
+                    (f.route === 'book' && ['doctors', 'doctor', 'pick-time'].includes(patRoute)) ||
+                    (f.route === 'records' && patRoute === 'record-detail') ||
+                    (f.route === 'timeline' && patRoute === 'add-reminder') ||
+                    (f.route === 'consult' && patRoute === 'prescription');
                   return (
-                    <button key={f.route} className={'flow-btn' + (active ? ' on' : '')} onClick={() => setRoute(f.route)}>
+                    <button key={f.route} className={'flow-btn' + (active ? ' on' : '')} onClick={() => setPatRoute(f.route)}>
                       <span className="flow-ic">{f.icon}</span>
-                      <div>
+                      <div className="flow-text">
                         <strong>{f.title}</strong>
                         <span>{f.sub}</span>
                       </div>
@@ -84,26 +105,49 @@ export default function App() {
                 })}
               </div>
             </div>
+          </aside>
 
+          <section className="phone-area">
+            <PatientApp
+              route={patRoute}
+              setRoute={setPatRoute}
+              onSwitchToDoctor={() => { setSurface('doctor-mob'); setDocRoute('home'); }}
+            />
+          </section>
+        </main>
+      )}
+
+      {surface === 'doctor-mob' && (
+        <main className="sc-stage">
+          <aside className="sc-rail">
             <div className="sc-card">
-              <h2>Design Notes</h2>
-              <p>
-                Reconstructed from the original wireframes, visual explorations, and ADA Form S500 specifications with Product Sans typography.
-              </p>
-              <div className="sc-meta">
-                <span className="sc-chip">Product Sans</span>
-                <span className="sc-chip">3D Home Scan</span>
-                <span className="sc-chip">ADA Form S500</span>
-                <span className="sc-chip">Tele-Dentistry</span>
+              <h2>Doctor Mobile Flows</h2>
+              <p>Complete dentist companion app: Time Capsule scheduling, block blog editor, and patient timeline.</p>
+              <div className="flow-list">
+                {doctorMobFlows.map((f) => (
+                  <button key={f.route} className={'flow-btn' + (docRoute === f.route ? ' on' : '')} onClick={() => setDocRoute(f.route)}>
+                    <span className="flow-ic">{f.icon}</span>
+                    <div className="flow-text">
+                      <strong>{f.title}</strong>
+                      <span>{f.sub}</span>
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
           </aside>
 
           <section className="phone-area">
-            <PatientApp route={route} setRoute={setRoute} />
+            <DoctorMobileApp
+              route={docRoute}
+              setRoute={setDocRoute}
+              onSwitchToPatient={() => { setSurface('patient'); setPatRoute('home'); }}
+            />
           </section>
         </main>
-      ) : (
+      )}
+
+      {surface === 'doctor-tab' && (
         <main className="sc-stage wide">
           <DoctorPortal />
         </main>
