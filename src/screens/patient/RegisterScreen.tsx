@@ -27,7 +27,18 @@ export function RegisterScreen({
         </button>
       </div>
 
-      <div style={{ flex: 1 }} />
+      <div className="auth-hero-wrap">
+        <div className="auth-visual">
+          <div className="auth-visual-media">
+            <img src="/img/scan3d.jpg" alt="3D Dental Monitoring" />
+            <span className="auth-pill-float">3D Home Scan</span>
+            <div className="auth-visual-cap">
+              <strong>724 Dental Monitoring</strong>
+              <span>Remote 3D scans, instant tele-dentistry &amp; care timeline</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div
         style={{

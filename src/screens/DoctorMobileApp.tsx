@@ -144,7 +144,18 @@ export function DoctorMobileApp({
               <div><strong style={{ fontSize: 21 }}>Log in</strong> <span style={{ fontSize: 13, color: 'var(--muted)' }}>or Register</span></div>
               <button style={{ fontSize: 13, fontWeight: 700, color: 'var(--sage)' }} onClick={onSwitchToPatient}>I&apos;m not Doctor</button>
             </div>
-            <div style={{ flex: 1 }} />
+            <div className="auth-hero-wrap">
+              <div className="auth-visual">
+                <div className="auth-visual-media" style={{ background: '#0e1726' }}>
+                  <XrayArt />
+                  <span className="auth-pill-float" style={{ color: 'var(--forest)' }}>Doctor Portal</span>
+                  <div className="auth-visual-cap">
+                    <strong>724Dentist Clinical Suite</strong>
+                    <span>Time Capsules, 3D patient records &amp; peer case sharing</span>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div style={{ background: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: '22px 20px 28px', boxShadow: '0 -10px 30px rgba(0,0,0,0.06)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <strong style={{ fontSize: 15 }}>Enter login info</strong>
